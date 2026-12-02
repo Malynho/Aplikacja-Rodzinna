@@ -24,7 +24,7 @@ export function TodoPage() {
 // To-do list: views Today / Week / All / Done, quick add, edit in place, tick with undo.
 function TodoBody({ familyId, userId, canWrite }: { familyId: string; userId: string; canWrite: boolean }) {
   const { t, i18n } = useTranslation()
-  const members = useMembers(familyId)
+  const { members } = useMembers(familyId)
   const todos = useTodos(familyId, userId)
   const undo = useUndo()
   const [view, setView] = useState<View>('today')

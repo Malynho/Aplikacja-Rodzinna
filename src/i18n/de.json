@@ -72,7 +72,18 @@
       "fullAccess": "Voller Zugriff",
       "remove": "Entfernen",
       "confirmRemove": "{{name}} aus der Familie entfernen?",
-      "confirmRemoveCalendarOwner": "{{name}} betreibt den gemeinsamen Familienkalender. Wird die Person entfernt, verschwindet der Kalender aus der App (die Termine in Google bleiben). {{name}} aus der Familie entfernen?"
+      "confirmRemoveCalendarOwner": "{{name}} betreibt den gemeinsamen Familienkalender. Wird die Person entfernt, verschwindet der Kalender aus der App (die Termine in Google bleiben). {{name}} aus der Familie entfernen?",
+      "makeAdmin": "Zum Admin machen",
+      "removeAdmin": "Admin entziehen",
+      "confirmPromote": "{{name}} wird Admin: kann Mitglieder einladen und entfernen, Berechtigungen ändern und den gemeinsamen Kalender registrieren. Admins sehen keine privaten Einträge anderer. Fortfahren?",
+      "confirmDemote": "{{name}} verliert die Admin-Rolle und wird normales Mitglied (Kalender, To-do und Notizen: Schreiben). Der Zugriff auf die Küche wird in der Berechtigungsmatrix eingestellt. Fortfahren?",
+      "confirmDemoteCalendar": "{{name}} betreibt den gemeinsamen Familienkalender: Er bleibt aktiv, kann danach aber nur noch von Admins verwaltet werden.",
+      "errors": {
+        "forbidden": "Nur Admins können Rollen ändern.",
+        "last_admin": "Die Familie braucht mindestens einen Admin.",
+        "creator_protected": "Die Person, die die Familie angelegt hat, bleibt Admin.",
+        "not_member": "Diese Person ist kein Mitglied der Familie mehr."
+      }
     },
     "role": { "admin": "Administrator", "member": "Mitglied" },
     "access": { "none": "Kein", "read": "Lesen", "write": "Schreiben" },

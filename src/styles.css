@@ -1070,3 +1070,15 @@ a.primary {
     break-inside: avoid;
   }
 }
+
+/* Verwaltung: role text with its button underneath */
+.member-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.member-actions .link-btn {
+  text-align: left;
+}

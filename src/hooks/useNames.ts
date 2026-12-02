@@ -16,7 +16,7 @@ export function useNames(ids: string[]): Map<string, string> {
       .select('id, display_name')
       .in('id', key.split(','))
       .then(({ data }) =>
-        setNames(new Map((data ?? []).map((p) => [p.id as string, ((p.display_name as string | null) ?? '').trim().split(/s+/)[0]]))),
+        setNames(new Map((data ?? []).map((p) => [p.id as string, ((p.display_name as string | null) ?? '').trim().split(/\s+/)[0]]))),
       )
   }, [key])
 

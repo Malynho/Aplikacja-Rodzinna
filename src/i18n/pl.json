@@ -72,7 +72,18 @@
       "fullAccess": "Pełny dostęp",
       "remove": "Usuń",
       "confirmRemove": "Usunąć {{name}} z rodziny?",
-      "confirmRemoveCalendarOwner": "{{name}} obsługuje wspólny kalendarz rodzinny. Po usunięciu tej osoby kalendarz zniknie z aplikacji (terminy w Google zostają). Usunąć {{name}} z rodziny?"
+      "confirmRemoveCalendarOwner": "{{name}} obsługuje wspólny kalendarz rodzinny. Po usunięciu tej osoby kalendarz zniknie z aplikacji (terminy w Google zostają). Usunąć {{name}} z rodziny?",
+      "makeAdmin": "Nadaj rolę admina",
+      "removeAdmin": "Odbierz rolę admina",
+      "confirmPromote": "{{name}} zostanie administratorem: może zapraszać i usuwać członków, zmieniać uprawnienia i rejestrować wspólny kalendarz. Administratorzy nie widzą cudzych prywatnych wpisów. Kontynuować?",
+      "confirmDemote": "{{name}} straci rolę administratora i zostanie zwykłym członkiem (kalendarz, to-do i notatki: zapis). Dostęp do Kuchni ustawia się w macierzy uprawnień. Kontynuować?",
+      "confirmDemoteCalendar": "{{name}} obsługuje wspólny kalendarz rodzinny: będzie działał dalej, ale zarządzać nim będą mogli już tylko administratorzy.",
+      "errors": {
+        "forbidden": "Role mogą zmieniać tylko administratorzy.",
+        "last_admin": "Rodzina musi mieć co najmniej jednego administratora.",
+        "creator_protected": "Osoba, która założyła rodzinę, pozostaje administratorem.",
+        "not_member": "Ta osoba nie jest już członkiem rodziny."
+      }
     },
     "role": { "admin": "Administrator", "member": "Członek" },
     "access": { "none": "Brak", "read": "Odczyt", "write": "Zapis" },

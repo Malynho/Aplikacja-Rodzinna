@@ -6,6 +6,7 @@ export interface Family {
   id: string
   name: string
   home_state: string // ISO 3166-2 code of the German state (public holidays)
+  created_by: string // the creator of the family (cannot be demoted by others)
 }
 type Role = 'admin' | 'member'
 export type Level = 'none' | 'read' | 'write'
@@ -41,7 +42,7 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     }
     const { data } = await supabase
       .from('family_members')
-      .select('role, families(id, name, created_at, home_state)')
+      .select('role, families(id, name, created_at, home_state, created_by)')
       .eq('user_id', user.id)
     // The UI uses only the first (oldest) family for now; the schema supports many.
     const rows = ((data ?? []) as unknown as Membership[]).sort((a, b) =>
@@ -59,7 +60,7 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     }
     setState({
       family: first
-        ? { id: first.families.id, name: first.families.name, home_state: first.families.home_state }
+        ? { id: first.families.id, name: first.families.name, home_state: first.families.home_state, created_by: first.families.created_by }
         : null,
       role: first?.role ?? null,
       permissions,

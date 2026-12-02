@@ -56,7 +56,7 @@ Cloudflare: Workers static assets via `wrangler.jsonc`; build command `npm run b
   A freshly created link is kept only in JS memory (never in storage) until the admin clicks "Gotowe/Fertig".
 - Migrations already applied in Supabase are never edited; schema changes go into a new numbered file.
   Numbering: 0001 init, 0002 profile theme, 0003 kitchen permission, 0004 invitations,
-  (0005 intentionally unused), 0006 invitation label, 0007 kitchen shopping, 0008 kitchen pantry, 0009 receipts, 0010 pack size, 0011 recipes, 0012 family home state, 0013 calendar links, 0014 Google OAuth, 0015 calendar filter, 0016 calendar write limit, 0017 pantry rise cleans list, 0018 to-do core, 0019 recipe import. Next: 0020.
+  (0005 intentionally unused), 0006 invitation label, 0007 kitchen shopping, 0008 kitchen pantry, 0009 receipts, 0010 pack size, 0011 recipes, 0012 family home state, 0013 calendar links, 0014 Google OAuth, 0015 calendar filter, 0016 calendar write limit, 0017 pantry rise cleans list, 0018 to-do core, 0019 recipe import, 0020 todos guard on insert, 0021 member roles. Next: 0022.
   Pantry triggers: bought shopping item (checked false->true) raises `ist`; a falling `ist` sets the open shopping
   item to `soll - ist` (`add_pantry_shortages`). Neither trigger touches the column that fires the other (no loop).
   0017: a RISING `ist` (trigger `pantry_items_rise`) lowers the open item to max(0, soll - ist) and deletes it at 0 (hard
@@ -112,6 +112,13 @@ Cloudflare: Workers static assets via `wrangler.jsonc`; build command `npm run b
   (read per request, no redeploy). The model sees `in_pantry` (computed on the server from pantry_items); `src/lib/ingredientMatch.ts`
   adds the same pantry bonus and the hints (Dose, gehackte, passierte, frische) on the client. Steps are plain text; `source_url` is
   shown as a link only when it starts with https://.
+- Roles (0021): a member's role changes ONLY through `set_member_role(fid, target, new_role)` (security definer; the direct update policy
+  is gone and `family_members_guard` lets the role change only while `app.set_role` is on; family_id and user_id never change).
+  Error codes (the exception message): `forbidden` (caller not admin), `bad_role`, `not_member`, `creator_protected` (the creator,
+  `families.created_by`, is demoted by nobody else), `last_admin` (a family always keeps an admin; admins and target are locked in
+  one order, so two admins cannot demote each other at once). Demoting inserts calendar/todo/notes = write (on conflict do nothing,
+  kitchen only through the matrix, like for a new member). Only the creator deletes the family (`families_delete`). UI: Verwaltung,
+  button in the role column, never for yourself or for the creator; `useMembers` returns { members (with role), reload }.
 - Receipt scanning (`scan-receipt` + `apply_receipt`): nothing changes before the user confirms; the approval
   button is locked from the first click until saving ends.
 - Module tables get their RLS through `select public.apply_module_policies('<table>', '<module>', <with_delete>)`
