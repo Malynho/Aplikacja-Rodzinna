@@ -1,4 +1,6 @@
-// Edge Function: Google Calendar through the family members' own Google sign-in (OAuth), read-only for now.
+// Edge Function: Google Calendar through the family members' own Google sign-in (OAuth).
+// Personal calendars are read and written with the caller's own token; the shared family calendar with the token of
+// its OWNER (the admin who registered it), so members need no Google sharing. The app checks the rights.
 // Each person's refresh token is stored ENCRYPTED in google_tokens (no client access). Events are never stored.
 // Which calendars a person may read is decided HERE and by RLS, never by the client; the user id always comes
 // from the verified JWT (getUser), never from the request body.
@@ -26,6 +28,8 @@ const MAX_RANGE_MS = 62 * 24 * 60 * 60 * 1000
 const MAX_CALENDARS = 10
 const MAX_EVENTS = 250
 const CACHE_MS = 15_000
+const OWNER_FAILURE_MS = 60_000 // a failed owner token is not tried again for this long
+const AUTHOR_NAME_MAX = 40
 const WRITES_PER_HOUR = Number(Deno.env.get('CALENDAR_WRITES_PER_HOUR')) || 60
 const EVENT_READS_PER_MINUTE = Number(Deno.env.get('CALENDAR_READS_PER_MINUTE')) || 20
 const TIME_ZONE = 'Europe/Berlin'
@@ -132,6 +136,9 @@ async function exchangeRefreshToken(refreshToken: string): Promise<Exchange> {
 
 // Access tokens are kept in memory until shortly before they expire (never stored).
 const accessTokens = new Map<string, { value: string; expires: number }>()
+// Owners whose token Google refused (invalid_grant) while ANOTHER person triggered the call: remembered briefly in memory
+// so that every family write does not hit Google again. Not stored; the owner's own call or a new connection clears it.
+const failedOwners = new Map<string, number>()
 
 type TokenResult = { ok: true; token: string } | { ok: false; error: 'not_connected' | 'revoked' | 'upstream_error' }
 
@@ -139,6 +146,7 @@ type TokenResult = { ok: true; token: string } | { ok: false; error: 'not_connec
 async function accessTokenOf(userId: string, key: CryptoKey, ownToken: boolean): Promise<TokenResult> {
   const cached = accessTokens.get(userId)
   if (cached && cached.expires - Date.now() > 60_000) return { ok: true, token: cached.value }
+  if (!ownToken && (failedOwners.get(userId) ?? 0) > Date.now()) return { ok: false, error: 'revoked' }
   const row = await readOwnerToken(userId)
   if (!row) return { ok: false, error: 'not_connected' }
   if (row.status === 'revoked') return { ok: false, error: 'revoked' }
@@ -153,10 +161,12 @@ async function accessTokenOf(userId: string, key: CryptoKey, ownToken: boolean):
     if (result.error === 'invalid_grant') {
       accessTokens.delete(userId)
       if (ownToken) await writeOwnToken(userId, { status: 'revoked' })
+      else failedOwners.set(userId, Date.now() + OWNER_FAILURE_MS)
       return { ok: false, error: 'revoked' }
     }
     return { ok: false, error: 'upstream_error' }
   }
+  failedOwners.delete(userId)
   accessTokens.set(userId, { value: result.accessToken, expires: Date.now() + result.expiresIn * 1000 })
   return { ok: true, token: result.accessToken }
 }
@@ -240,7 +250,7 @@ async function listEvents(token: string, ownerId: string, calendarId: string, fr
   return value
 }
 
-// ---------- Google Calendar: writing (always with the AUTHOR's own token) ----------
+// ---------- Google Calendar: writing (the caller's token, or the owner's for the family calendar) ----------
 
 async function googleWrite<T>(method: 'POST' | 'PATCH' | 'DELETE', token: string, url: URL, body?: unknown, extra: Record<string, string> = {}): Promise<Outcome<T | null>> {
   try {
@@ -263,9 +273,10 @@ async function googleWrite<T>(method: 'POST' | 'PATCH' | 'DELETE', token: string
   }
 }
 
-// Does the AUTHOR have write access to this calendar in Google? (The role stored in calendar_links is the
-// registering person's, so it proves nothing about the author.) A calendar missing from the list counts as no.
-async function authorCanWrite(token: string, calendarId: string): Promise<Outcome<boolean>> {
+// Does the person whose token is used (the caller for personal calendars, the OWNER for the family calendar) have write
+// access to this calendar in Google? (The role stored in calendar_links is a registration-time hint only.) A calendar
+// missing from the list counts as no.
+async function tokenCanWrite(token: string, calendarId: string): Promise<Outcome<boolean>> {
   const url = new URL(`${API}/users/me/calendarList/${encodeURIComponent(calendarId)}`)
   url.search = new URLSearchParams({ fields: 'accessRole' }).toString()
   const result = await googleGet<{ accessRole?: string }>(token, url)
@@ -325,7 +336,10 @@ function parseEvent(raw: unknown): EventInput | null {
 
 // The body sent to Google, built only from validated values. Edits are PATCHes, so a description or the
 // attendees of an event are never overwritten; null clears a field there. Nobody is e-mailed (sendUpdates=none).
-function googleBody(e: EventInput, create: { id?: string; privateEvent: boolean } | null): Record<string, unknown> {
+function googleBody(
+  e: EventInput,
+  create: { id?: string; privateEvent: boolean; author?: { id: string; line: string | null } } | null,
+): Record<string, unknown> {
   const when = (value: string) =>
     e.all_day
       ? create ? { date: value } : { date: value, dateTime: null }
@@ -342,6 +356,11 @@ function googleBody(e: EventInput, create: { id?: string; privateEvent: boolean 
   if (create) {
     if (create.id) body.id = create.id
     if (create.privateEvent) body.visibility = 'private' // "only me": hidden from others even in a shared view
+    // family calendar: who added it (the id comes from the verified JWT) plus a readable line at the end of the description
+    if (create.author) {
+      body.extendedProperties = { private: { family_author: create.author.id } }
+      if (create.author.line) body.description = create.author.line
+    }
   }
   return body
 }
@@ -408,6 +427,21 @@ function reply(req: Request, status: number, body: unknown) {
 const fail = (req: Request, status: number, code: string) => reply(req, status, { error: code })
 const text = (value: unknown, max: number) => String(value ?? '').slice(0, max)
 
+// The line added at the end of an event description on the family calendar, in the author's interface language.
+const AUTHOR_LINES = { pl: 'Dodane przez', de: 'Hinzugefügt von' } as const
+
+// First name of the author (profile name, else the Google name), stripped of control characters and cut short.
+// null when there is no usable name: the event then carries the author id only.
+function authorName(display: unknown, meta: unknown): string | null {
+  for (const raw of [display, meta]) {
+    // keep printable characters only (no control characters, no line breaks), then take the first word
+    const clean = String(raw ?? '').replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}<>]/gu, ' ')
+    const first = clean.trim().split(/\s+/)[0]
+    if (first) return first.slice(0, AUTHOR_NAME_MAX)
+  }
+  return null
+}
+
 const ACTIONS = ['status', 'save_token', 'calendars', 'disconnect', 'events', 'create_event', 'update_event', 'delete_event']
 // Actions that need "write" on the calendar module (they register or remove the person's own connection)
 const WRITE_ACTIONS = ['save_token', 'calendars', 'disconnect', 'create_event', 'update_event', 'delete_event']
@@ -431,6 +465,7 @@ Deno.serve(async (req) => {
       event_id?: unknown
       etag?: unknown
       event?: unknown
+      lang?: unknown
     }
     try {
       body = await req.json()
@@ -488,6 +523,7 @@ Deno.serve(async (req) => {
       if (!REQUIRED_SCOPES.every((s) => granted.includes(s))) return reply(req, 200, { ok: false, error: 'missing_scope' })
       const saved = await writeOwnToken(uid, { save: { enc: await encrypt(key, refreshToken), scopes: result.scope } })
       if (!saved) return fail(req, 502, 'upstream_error')
+      failedOwners.delete(uid)
       accessTokens.set(uid, { value: result.accessToken, expires: Date.now() + result.expiresIn * 1000 })
       return reply(req, 200, { ok: true })
     }
@@ -502,7 +538,7 @@ Deno.serve(async (req) => {
       return fail(req, 502, 'upstream_error')
     }
 
-    // ---------- disconnect: revoke at Google, delete the token and the caller's own links ----------
+    // ---------- disconnect: revoke at Google, delete the token and the caller's own personal links ----------
     if (action === 'disconnect') {
       const row = await readOwnerToken(uid)
       if (row && row.status === 'ok') {
@@ -519,7 +555,9 @@ Deno.serve(async (req) => {
       }
       accessTokens.delete(uid)
       if (!(await writeOwnToken(uid, { remove: true }))) return fail(req, 502, 'upstream_error')
-      await supabase.from('calendar_links').delete().eq('owner_user_id', uid) // RLS: only the caller's own
+      // RLS: only the caller's own. The family calendar (shared) stays registered, so the admin can simply reconnect;
+      // until then everybody sees "the owner must reconnect".
+      await supabase.from('calendar_links').delete().eq('owner_user_id', uid).eq('shared', false)
       return reply(req, 200, { ok: true })
     }
 
@@ -585,6 +623,9 @@ Deno.serve(async (req) => {
       if (action === 'update_event' && !(typeof etag === 'string' && etag.length > 0 && etag.length <= 200)) return fail(req, 400, 'bad_request')
       const newId = action === 'create_event' && typeof (body.event as { id?: unknown })?.id === 'string' ? (body.event as { id: string }).id : undefined
       if (newId !== undefined && !NEW_EVENT_ID.test(newId)) return fail(req, 400, 'bad_request')
+      // language of the author line: only these two are accepted (nothing from the client is copied into the text)
+      const lang = body.lang === undefined ? 'de' : body.lang
+      if (lang !== 'pl' && lang !== 'de') return fail(req, 400, 'bad_request')
 
       // 1) the target comes from calendar_links read with the CALLER's client (RLS), never from an ID sent by the client
       const { data: link, error: linkError } = await supabase
@@ -597,23 +638,41 @@ Deno.serve(async (req) => {
       // writable targets: the family calendar, or the caller's OWN calendar - never someone else's
       if (!link || !(link.shared || link.owner_user_id === uid)) return fail(req, 403, 'forbidden')
 
-      // 2) always the AUTHOR's token (Google's own sharing rules are the last line of defence)
-      const token = await accessTokenOf(uid, key, true)
-      if (!token.ok) return fail(req, token.error === 'upstream_error' ? 502 : 409, token.error === 'revoked' ? 'reconnect' : token.error)
+      // 2) the token: the caller's own for a personal calendar, the OWNER's for the family calendar. The app has already
+      //    checked the rights above (calendar write, family membership via RLS, 60 writes per hour).
+      const ownerCall = link.owner_user_id === uid
+      const viaOwner = link.shared && !ownerCall // someone else's token is used: say so in the errors
+      const token = await accessTokenOf(link.shared ? link.owner_user_id : uid, key, ownerCall)
+      if (!token.ok) {
+        if (token.error === 'upstream_error') return fail(req, 502, 'upstream_error')
+        return fail(req, 409, viaOwner ? 'owner_reconnect' : token.error === 'revoked' ? 'reconnect' : token.error)
+      }
 
-      // 3) the author's role in this Google calendar, checked live
-      const role = await authorCanWrite(token.token, link.google_calendar_id)
+      // 3) the role of the token's person in this Google calendar, checked live
+      const role = await tokenCanWrite(token.token, link.google_calendar_id)
       if (!role.ok) return fail(req, 502, 'upstream_error')
-      if (!role.data) return fail(req, 403, 'not_writable')
+      if (!role.data) return fail(req, 403, viaOwner ? 'owner_not_writable' : 'not_writable')
 
       const calendarUrl = `${API}/calendars/${encodeURIComponent(link.google_calendar_id)}/events`
       const failWith = (error: CallError) =>
-        fail(req, error === 'upstream_error' ? 502 : error === 'not_found' ? 404 : error === 'bad_request' ? 400 : error === 'not_writable' || error === 'missing_scope' ? 403 : 409, error)
+        fail(
+          req,
+          error === 'upstream_error' ? 502 : error === 'not_found' ? 404 : error === 'bad_request' ? 400 : error === 'not_writable' || error === 'missing_scope' ? 403 : 409,
+          error === 'not_writable' && viaOwner ? 'owner_not_writable' : error,
+        )
 
       if (action === 'create_event') {
         const url = new URL(calendarUrl)
         url.search = new URLSearchParams({ sendUpdates: 'none' }).toString()
-        const created = await googleWrite<RawEvent>('POST', token.token, url, googleBody(input!, { id: newId, privateEvent: !link.shared }))
+        // family calendar: remember who added it (own profile is always readable; the name is sanitized)
+        let author: { id: string; line: string | null } | undefined
+        if (link.shared) {
+          const { data: profile } = await supabase.from('profiles').select('display_name').eq('id', uid).maybeSingle()
+          const meta = userData.user?.user_metadata
+          const name = authorName(profile?.display_name, meta?.full_name ?? meta?.name)
+          author = { id: uid, line: name ? `${AUTHOR_LINES[lang]}: ${name}` : null }
+        }
+        const created = await googleWrite<RawEvent>('POST', token.token, url, googleBody(input!, { id: newId, privateEvent: !link.shared, author }))
         cache.clear()
         // the same client-chosen id twice = the first request already succeeded
         if (!created.ok) return created.error === 'conflict' ? reply(req, 200, { ok: true, duplicate: true }) : failWith(created.error)

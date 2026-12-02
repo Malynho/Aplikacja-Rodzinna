@@ -15,6 +15,10 @@ export interface CalendarEvent {
   editable: boolean // a hint: the Edge Function checks the rights again on every write
 }
 
+// Google names a person's main calendar after the e-mail address; show the person's first name instead.
+// A name the person chose themselves (no @) is kept as it is.
+export const calendarName = (label: string, ownerName: string) => (label.includes('@') && ownerName ? ownerName : label)
+
 const DAY_MS = 86_400_000
 const parseDay = (day: string) => {
   const [y, m, d] = day.split('-').map(Number)

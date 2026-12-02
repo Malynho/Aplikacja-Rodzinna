@@ -46,7 +46,7 @@ function TodoBody({ familyId, userId, canWrite }: { familyId: string; userId: st
     const ok = await todos.add({
       title,
       details: null,
-      due_date: view === 'today' ? today : null, // added on "Today" = due today
+      due_date: view === 'today' ? today : view === 'tomorrow' ? tomorrow : null, // added on "Today"/"Tomorrow" = due then
       priority: 0,
       assignee_user_id: quickPrivate ? userId : null,
       visibility: quickPrivate ? 'private' : 'family',
@@ -131,7 +131,8 @@ function TodoBody({ familyId, userId, canWrite }: { familyId: string; userId: st
                 todo={todo}
                 userId={userId}
                 members={members}
-                defaultDue={null}
+                today={today}
+                tomorrow={tomorrow}
                 onSave={(values) => save(todo, values)}
                 onDelete={() => remove(todo)}
                 onCancel={() => setEditing(null)}
@@ -153,7 +154,10 @@ function TodoBody({ familyId, userId, canWrite }: { familyId: string; userId: st
                   </span>
                   <span className="todo-meta muted">
                     {todo.due_date && (
-                      <span className={!todo.done_at && todo.due_date < today ? 'overdue' : undefined}>{dueText(todo)}</span>
+                      <span className={!todo.done_at && todo.due_date < today ? 'overdue' : undefined}>
+                        {dueText(todo)}
+                        {!todo.done_at && todo.due_date < today ? ` · ${t('todo.overdue')}` : ''}
+                      </span>
                     )}
                     {todo.visibility === 'private' && <span title={t('todo.form.visibilityOptions.private')}>🔒</span>}
                     {todo.assignee_user_id && (

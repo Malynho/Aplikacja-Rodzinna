@@ -31,12 +31,12 @@ export interface TodoValues {
   visibility: Visibility
 }
 
-export const VIEWS = ['today', 'week', 'all', 'done'] as const
+export const VIEWS = ['today', 'tomorrow', 'week', 'all', 'done'] as const
 export type View = (typeof VIEWS)[number]
 
 export const PRIORITIES = [0, 1, 2, 3] as const
 
-// Which view a to-do belongs to. Today and week include what is overdue; "done" shows what was ticked
+// Which view a to-do belongs to. Today and week include what is overdue (tomorrow shows exactly tomorrow); "done" shows what was ticked
 // (the page loads the last 30 days).
 export function inView(todo: Todo, view: View, today: Date): boolean {
   if (todo.deleted_at) return false
@@ -44,6 +44,7 @@ export function inView(todo: Todo, view: View, today: Date): boolean {
   if (todo.done_at) return false
   if (view === 'all') return true
   if (!todo.due_date) return false
+  if (view === 'tomorrow') return todo.due_date === toDay(addDays(today, 1))
   return todo.due_date <= toDay(view === 'today' ? today : addDays(today, 6))
 }
 

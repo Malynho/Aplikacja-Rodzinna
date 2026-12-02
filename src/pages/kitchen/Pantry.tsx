@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { useModuleAccess } from '../../hooks/useModuleAccess'
 import type { KitchenData } from '../../hooks/useKitchen'
 import { PantryEditor } from './PantryEditor'
+import { downloadPantryXlsx, pantryGroups } from './pantryExport'
+import { PantryPrint } from './PantryPrint'
 import { ProductGrid } from './ProductGrid'
 import { pantryStatus, productLabel, runningLow, type Pack, type PantryValues } from './products'
 
@@ -16,6 +18,7 @@ export function Pantry() {
   const canWrite = useModuleAccess('kitchen') === 'write'
   const [filter, setFilter] = useState<Filter>('all')
   const [editing, setEditing] = useState<string | null>(null) // product id
+  const [exporting, setExporting] = useState(false) // shows the Excel / print choice
   const editorRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -30,6 +33,7 @@ export function Pantry() {
     const r = pantry.get(p.id)
     return !!r && r.soll > r.ist && r.soll > 0 && (shop.quantities.get(p.id) ?? 0) !== r.soll - r.ist
   }).length
+  const groups = pantryGroups(shop.products, pantry, t)
   const product = editing ? shop.products.find((p) => p.id === editing) : undefined
 
   function save(values: PantryValues, pack: Pack) {
@@ -60,12 +64,25 @@ export function Pantry() {
             {t('kitchen.pantry.filterLow', { count: shop.lowCount })}
           </button>
         </div>
+        <button className="link-btn" aria-expanded={exporting} disabled={groups.length === 0} onClick={() => setExporting(!exporting)}>
+          {t('kitchen.pantry.export.button')}
+        </button>
         {canWrite && (
           <button className="primary" disabled={shortages === 0} onClick={() => shop.addShortages()}>
             {t('kitchen.pantry.addShortages', { count: shortages })}
           </button>
         )}
       </div>
+      {exporting && (
+        <div className="row toolbar">
+          <button className="chip" onClick={() => downloadPantryXlsx(groups, t)}>
+            {t('kitchen.pantry.export.excel')}
+          </button>
+          <button className="chip" onClick={() => window.print()}>
+            {t('kitchen.pantry.export.print')}
+          </button>
+        </div>
+      )}
       {shop.error && <p className="error">{t(`kitchen.shopping.${shop.error}`)}</p>}
       {product && (
         <div ref={editorRef}>
@@ -98,6 +115,7 @@ export function Pantry() {
           return r.soll > 0 ? t('kitchen.pantry.ofSoll', { ist: r.ist, soll: r.soll }) : String(r.ist)
         }}
       />
+      <PantryPrint groups={groups} />
     </>
   )
 }

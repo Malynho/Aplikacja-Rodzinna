@@ -88,8 +88,14 @@ Cloudflare: Workers static assets via `wrangler.jsonc`; build command `npm run b
   calendars on: own + family-visible), one chip per calendar.
 - Calendar writing (4c): actions create_event / update_event / delete_event in `calendar`. The target calendar always comes from
   `calendar_links` read with the caller's client (RLS) and must be the family calendar (shared) or the caller's own; Google
-  IDs from the client are never used. Writes use the AUTHOR's own token only, after a live check of the author's role
-  (owner/writer) in Google and the limit `claim_calendar_write` (60/h). Bodies are built from validated fields only (no
+  IDs from the client are never used. Rights are checked by the app (calendar write via `has_module_access`, membership via RLS,
+  limit `claim_calendar_write` 60/h per person). Personal calendar: the CALLER's token and role. Family calendar (shared): the token
+  of the link's OWNER (the admin who registered it), so members need no Google sharing; the owner's role is checked live, a dead
+  owner token gives `owner_reconnect` / `owner_not_writable` (admins also see "reconnect", a failure is remembered 60 s in memory,
+  never stored). On creation in the family calendar the event gets `extendedProperties.private.family_author` = caller's uid (from the
+  JWT) and the last description line "Dodane przez / Hinzugefügt von: <first name>" (language `pl`|`de` from the client, nothing else
+  accepted); edits are PATCHes that never send the description, so the line and the author stay. `disconnect` keeps the shared link.
+  Any member with write edits/deletes family events (like To-do). Bodies are built from validated fields only (no
   description or attendees; edits are PATCH with If-Match, sendUpdates=none); recurring events are read-only. "Only me" =
   the person's private calendar and Google visibility private. Reads: client polls every 45 s while the tab is visible,
   function cache 15 s and 20 reads/min per person.

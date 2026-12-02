@@ -1010,3 +1010,63 @@ a.primary {
   font-size: 0.8rem;
   font-weight: 600;
 }
+
+/* Pantry export: the print table is hidden on screen; when printing, only it is shown (A4). */
+.pantry-print {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 15mm;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .pantry-print,
+  .pantry-print * {
+    visibility: visible;
+  }
+
+  .pantry-print {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    color: #000;
+    background: #fff;
+  }
+
+  .pantry-print table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11pt;
+  }
+
+  .pantry-print thead {
+    display: table-header-group; /* header repeats on every page */
+  }
+
+  .pantry-print th,
+  .pantry-print td {
+    border-bottom: 1px solid #bbb;
+    padding: 3px 6px;
+    text-align: left;
+  }
+
+  .pantry-print .num {
+    text-align: right;
+  }
+
+  .pantry-print .group th {
+    background: #eee;
+  }
+
+  .pantry-print tr {
+    break-inside: avoid;
+  }
+}

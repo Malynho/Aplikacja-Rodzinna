@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNames } from '../../hooks/useNames'
 import { supabase } from '../../lib/supabase'
 
 // Modules that carry a per-member permission (Verwaltung itself is admin-only).
@@ -10,13 +11,14 @@ type Level = (typeof LEVELS)[number]
 interface Member {
   user_id: string
   role: 'admin' | 'member'
-  name: string
 }
 
 export function MembersTable({ familyId }: { familyId: string }) {
   const { t } = useTranslation()
   const [members, setMembers] = useState<Member[]>([])
+  const names = useNames(members.map((m) => m.user_id))
   const [access, setAccess] = useState<Record<string, Level>>({}) // key: "<userId>:<module>"
+  const [calendarOwner, setCalendarOwner] = useState<string | null>(null) // runs the family calendar with their Google token
   const [error, setError] = useState(false)
 
   const load = useCallback(async () => {
@@ -24,17 +26,12 @@ export function MembersTable({ familyId }: { familyId: string }) {
       .from('family_members')
       .select('user_id, role')
       .eq('family_id', familyId)
-    const ids = (rows ?? []).map((r) => r.user_id)
-    const [{ data: profiles }, { data: perms }] = await Promise.all([
-      supabase.from('profiles').select('id, display_name').in('id', ids),
+    const [{ data: perms }, { data: shared }] = await Promise.all([
       supabase.from('module_permissions').select('user_id, module, access').eq('family_id', familyId),
+      supabase.from('calendar_links').select('owner_user_id').eq('family_id', familyId).eq('shared', true),
     ])
-    const names = new Map((profiles ?? []).map((p) => [p.id, p.display_name as string | null]))
-    setMembers(
-      (rows ?? [])
-        .map((r) => ({ user_id: r.user_id, role: r.role, name: names.get(r.user_id) ?? '—' }))
-        .sort((a, b) => (a.role === b.role ? a.name.localeCompare(b.name) : a.role === 'admin' ? -1 : 1)),
-    )
+    setCalendarOwner(shared?.[0]?.owner_user_id ?? null)
+    setMembers((rows ?? []).map((r) => ({ user_id: r.user_id, role: r.role })))
     setAccess(Object.fromEntries((perms ?? []).map((p) => [`${p.user_id}:${p.module}`, p.access])))
   }, [familyId])
 
@@ -54,8 +51,14 @@ export function MembersTable({ familyId }: { familyId: string }) {
     if (error) load() // restore the real state
   }
 
+  const nameOf = (m: Member) => names.get(m.user_id) || '—'
+  const sorted = [...members].sort((a, b) =>
+    a.role === b.role ? nameOf(a).localeCompare(nameOf(b)) : a.role === 'admin' ? -1 : 1,
+  )
+
   async function remove(m: Member) {
-    if (!window.confirm(t('admin.members.confirmRemove', { name: m.name }))) return
+    const key = m.user_id === calendarOwner ? 'confirmRemoveCalendarOwner' : 'confirmRemove'
+    if (!window.confirm(t(`admin.members.${key}`, { name: nameOf(m) }))) return
     const { error } = await supabase
       .from('family_members')
       .delete()
@@ -81,9 +84,9 @@ export function MembersTable({ familyId }: { familyId: string }) {
             </tr>
           </thead>
           <tbody>
-            {members.map((m) => (
+            {sorted.map((m) => (
               <tr key={m.user_id}>
-                <td>{m.name}</td>
+                <td>{nameOf(m)}</td>
                 <td>{t(`admin.role.${m.role}`)}</td>
                 {m.role === 'admin' ? (
                   <td className="muted" colSpan={MODULES.length}>

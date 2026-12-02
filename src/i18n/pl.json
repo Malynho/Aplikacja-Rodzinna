@@ -71,7 +71,8 @@
       "role": "Rola",
       "fullAccess": "Pełny dostęp",
       "remove": "Usuń",
-      "confirmRemove": "Usunąć {{name}} z rodziny?"
+      "confirmRemove": "Usunąć {{name}} z rodziny?",
+      "confirmRemoveCalendarOwner": "{{name}} obsługuje wspólny kalendarz rodzinny. Po usunięciu tej osoby kalendarz zniknie z aplikacji (terminy w Google zostają). Usunąć {{name}} z rodziny?"
     },
     "role": { "admin": "Administrator", "member": "Członek" },
     "access": { "none": "Brak", "read": "Odczyt", "write": "Zapis" },
@@ -206,6 +207,8 @@
       "not_connected": "Kalendarz Google nie jest połączony. Połącz go w Ustawieniach.",
       "reconnect": "Połączenie z Google wygasło. Połącz kalendarz ponownie.",
       "owner_reconnect": "Właściciel kalendarza musi go ponownie połączyć.",
+      "owner_not_writable": "Konto Google, przez które działa kalendarz rodzinny, nie ma w nim prawa zapisu. Skontaktuj się z administratorem.",
+      "adminReconnect": "Połącz kalendarz ponownie",
       "missing_scope": "Nie przyznano wszystkich uprawnień do kalendarza. Połącz ponownie i zaznacz wszystkie pola na ekranie zgody.",
       "wrong_account": "Zalogowano innym kontem Google niż w aplikacji. Nic nie zapisano. Wyloguj się i spróbuj ponownie tym samym kontem.",
       "not_found": "Ten kalendarz nie jest już dostępny na koncie Google.",
@@ -233,7 +236,7 @@
       },
       "calendar": {
         "title": "Kalendarz Google",
-        "text": "Jeśli połączysz kalendarz, aplikacja czyta Twoje terminy na żywo z Google, tylko z kalendarzy wybranych przez Ciebie. Terminy nie są kopiowane do naszej bazy danych ani nigdzie zapisywane. Zapisujemy wyłącznie token odświeżający, zaszyfrowany, dzięki któremu aplikacja może czytać terminy bez ponownego logowania. Zgoda obejmuje także dodawanie wydarzeń; aplikacja robi to wyłącznie na Twoje polecenie. Termin oznaczony w Google jako prywatny jest ukryty przed innymi osobami z rodziny, a kalendarz ustawiony na „tylko ja” widzisz tylko Ty."
+        "text": "Jeśli połączysz kalendarz, aplikacja czyta Twoje terminy na żywo z Google, tylko z kalendarzy wybranych przez Ciebie. Terminy nie są kopiowane do naszej bazy danych ani nigdzie zapisywane. Zapisujemy wyłącznie token odświeżający, zaszyfrowany, dzięki któremu aplikacja może czytać terminy bez ponownego logowania. Zgoda obejmuje także dodawanie wydarzeń; aplikacja robi to wyłącznie na Twoje polecenie. Termin oznaczony w Google jako prywatny jest ukryty przed innymi osobami z rodziny, a kalendarz ustawiony na „tylko ja” widzisz tylko Ty. Wspólny kalendarz rodzinny obsługuje konto Google osoby, która go dodała; dzięki temu każdy członek rodziny z uprawnieniem do kalendarza może w nim dodawać, zmieniać i usuwać terminy, bez udostępniania kalendarza w Google. Nowe terminy zawierają imię osoby, która je dodała."
       },
       "receipts": {
         "title": "Zdjęcia paragonów",
@@ -266,13 +269,15 @@
     "back": "Wróć do aplikacji"
   },
   "todo": {
-    "views": { "today": "Dziś", "week": "Tydzień", "all": "Wszystkie", "done": "Zrobione" },
+    "views": { "today": "Dziś", "tomorrow": "Jutro", "week": "Tydzień", "all": "Wszystkie", "done": "Zrobione" },
+    "overdue": "zaległe",
     "quickAdd": "Dodaj zadanie…",
     "add": "Dodaj",
     "today": "Dziś",
     "tomorrow": "Jutro",
     "empty": {
       "today": "Na dziś nic do zrobienia.",
+      "tomorrow": "Na jutro nic nie zaplanowano.",
       "week": "Nic na ten tydzień.",
       "all": "Brak zadań.",
       "done": "Brak zrobionych zadań z ostatnich 30 dni."
@@ -281,6 +286,8 @@
       "title": "Tytuł",
       "details": "Szczegóły",
       "due": "Termin",
+      "pickDate": "Wybierz datę",
+      "noDue": "Bez terminu",
       "priority": "Priorytet",
       "priorities": { "0": "Brak", "1": "Niski", "2": "Średni", "3": "Wysoki" },
       "assignee": "Zajmuje się",
@@ -489,7 +496,13 @@
       "min": "Minimum",
       "usedAmount": "Ile zużyłeś?",
       "usedButton": "Zużyłem",
-      "status": { "out": "Brak", "low": "Kończy się", "ok": "OK" }
+      "status": { "out": "Brak", "low": "Kończy się", "ok": "OK" },
+      "export": {
+        "button": "Exportuj",
+        "excel": "Excel (.xlsx)",
+        "print": "Drukuj / PDF",
+        "columns": { "name": "Produkt", "category": "Kategoria", "ist": "Ist", "soll": "Soll", "min": "Min", "unit": "Jednostka", "missing": "Brakuje" }
+      }
     },
     "products": {
       "apple": "Jabłka",

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthProvider'
 import { useCalendarConnection } from '../hooks/useCalendarConnection'
+import { calendarName } from '../lib/calendar'
 import { functionErrorCode } from '../lib/functionError'
 import { supabase } from '../lib/supabase'
 
@@ -40,7 +41,7 @@ const EMPTY: Draft = { id: null, google: null, label: '', visibility: 'private' 
 // calendar (Verwaltung) and for the person's own calendars (account settings).
 export function CalendarLinks({ familyId, shared, canWrite, title, intro }: Props) {
   const { t } = useTranslation()
-  const { user } = useAuth()
+  const { user, firstName } = useAuth()
   const connection = useCalendarConnection(familyId)
   const [links, setLinks] = useState<Link[]>([])
   const [draft, setDraft] = useState<Draft | null>(null)
@@ -161,7 +162,7 @@ export function CalendarLinks({ familyId, shared, canWrite, title, intro }: Prop
         {links.map((link) => (
           <div key={link.id} className="stack">
             <div className="row">
-              <strong className="grow">{link.label}</strong>
+              <strong className="grow">{shared ? link.label : calendarName(link.label, firstName)}</strong>
               {!shared && canWrite && (
                 <div className="segmented" role="group" aria-label={t('calendars.visibility')}>
                   {(['private', 'family'] as const).map((v) => (
@@ -175,7 +176,7 @@ export function CalendarLinks({ familyId, shared, canWrite, title, intro }: Prop
             {link.access_role && <span className="muted">{t(`calendars.roles.${link.access_role}`)}</span>}
             {canWrite && (
               <div className="row">
-                <button className="link-btn" onClick={() => setDraft({ id: link.id, google: null, label: link.label, visibility: link.visibility })}>
+                <button className="link-btn" onClick={() => setDraft({ id: link.id, google: null, label: shared ? link.label : calendarName(link.label, firstName), visibility: link.visibility })}>
                   {t('calendars.edit')}
                 </button>
                 <button className="link-btn" onClick={() => remove(link)}>
@@ -205,7 +206,7 @@ export function CalendarLinks({ familyId, shared, canWrite, title, intro }: Prop
                   disabled={options === null}
                   onChange={(e) => {
                     const google = options?.find((c) => c.id === e.target.value) ?? null
-                    setDraft({ ...draft, google, label: draft.label || google?.summary.slice(0, 60) || '' })
+                    setDraft({ ...draft, google, label: draft.label || (google ? calendarName(google.summary, firstName).slice(0, 60) : '') })
                   }}
                 >
                   <option value="">{t(options === null ? 'calendars.loadingList' : 'calendars.pickPlaceholder')}</option>

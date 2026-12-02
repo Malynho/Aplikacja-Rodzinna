@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { CalendarError } from '../components/CalendarError'
 import { useFamily } from '../family/FamilyProvider'
 import type { CalendarSettings } from '../hooks/useCalendarSettings'
 import { endOf, startOf, type CalendarEvent } from '../lib/calendar'
@@ -29,7 +30,7 @@ const timeOf = (date: Date) => `${String(date.getHours()).padStart(2, '0')}:${St
 // Add / edit one event. The target calendar is chosen by the buttons "For everyone" (the family calendar) and
 // "Only me" (the person's own private calendar). The Edge Function checks the rights again; nothing is trusted here.
 export function EventForm({ familyId, day, event, settings, onSaved, onCancel }: Props) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { role } = useFamily()
   const { everyone, mine } = settings.writeTargets
   const editing = !!event
@@ -75,6 +76,7 @@ export function EventForm({ familyId, day, event, settings, onSaved, onCancel }:
         action: editing ? 'update_event' : 'create_event',
         family_id: familyId,
         calendar_link_id: chosen,
+        lang: i18n.language === 'pl' ? 'pl' : 'de', // language of the author line on the family calendar
         ...(editing ? { event_id: event!.id, etag: event!.etag } : {}),
         event: payload,
       },
@@ -206,7 +208,7 @@ export function EventForm({ familyId, day, event, settings, onSaved, onCancel }:
         )}
       </div>
 
-      {error && <p className="error">{t(`calendars.errors.${error}`)}</p>}
+      {error && <CalendarError code={error} />}
       <div className="row">
         <button className="primary" disabled={!valid || busy} onClick={save}>
           {t('calendars.save')}

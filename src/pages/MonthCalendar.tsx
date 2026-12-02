@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { CalendarError } from '../components/CalendarError'
 import { useCalendarEvents } from '../hooks/useCalendarEvents'
 import { useModuleAccess } from '../hooks/useModuleAccess'
 import type { CalendarSettings } from '../hooks/useCalendarSettings'
@@ -208,7 +209,7 @@ export function MonthCalendar({ homeState, calendar }: Props) {
               </div>
             ))
           )}
-          {writeError && <p className="error">{t(`calendars.errors.${writeError}`)}</p>}
+          {writeError && <CalendarError code={writeError} />}
         </div>
       )}
       {inMonth.length > 0 && (

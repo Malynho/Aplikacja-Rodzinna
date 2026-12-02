@@ -71,7 +71,8 @@
       "role": "Rolle",
       "fullAccess": "Voller Zugriff",
       "remove": "Entfernen",
-      "confirmRemove": "{{name}} aus der Familie entfernen?"
+      "confirmRemove": "{{name}} aus der Familie entfernen?",
+      "confirmRemoveCalendarOwner": "{{name}} betreibt den gemeinsamen Familienkalender. Wird die Person entfernt, verschwindet der Kalender aus der App (die Termine in Google bleiben). {{name}} aus der Familie entfernen?"
     },
     "role": { "admin": "Administrator", "member": "Mitglied" },
     "access": { "none": "Kein", "read": "Lesen", "write": "Schreiben" },
@@ -202,6 +203,8 @@
       "not_connected": "Der Google-Kalender ist nicht verbunden. Verbinde ihn in den Einstellungen.",
       "reconnect": "Die Verbindung zu Google ist abgelaufen. Verbinde den Kalender erneut.",
       "owner_reconnect": "Der Besitzer des Kalenders muss ihn erneut verbinden.",
+      "owner_not_writable": "Das Google-Konto, über das der Familienkalender betrieben wird, hat dort kein Schreibrecht. Bitte den Administrator.",
+      "adminReconnect": "Kalender neu verbinden",
       "missing_scope": "Nicht alle Berechtigungen für den Kalender wurden erteilt. Verbinde erneut und hake auf dem Zustimmungsbildschirm alle Felder an.",
       "wrong_account": "Du hast dich mit einem anderen Google-Konto angemeldet als in der App. Es wurde nichts gespeichert. Melde dich ab und versuche es mit demselben Konto erneut.",
       "not_found": "Dieser Kalender ist im Google-Konto nicht mehr verfügbar.",
@@ -229,7 +232,7 @@
       },
       "calendar": {
         "title": "Google-Kalender",
-        "text": "Wenn du deinen Kalender verbindest, liest die App deine Termine live von Google, nur aus den Kalendern, die du ausgewählt hast. Die Termine werden weder in unsere Datenbank kopiert noch irgendwo gespeichert. Gespeichert wird nur ein verschlüsselter Aktualisierungstoken, mit dem die App die Termine ohne erneute Anmeldung lesen kann. Die Zustimmung umfasst auch das Hinzufügen von Terminen; die App tut das nur auf deine Anweisung. Ein in Google als privat markierter Termin ist für andere Familienmitglieder verborgen, und einen Kalender mit „Nur ich“ siehst nur du."
+        "text": "Wenn du deinen Kalender verbindest, liest die App deine Termine live von Google, nur aus den Kalendern, die du ausgewählt hast. Die Termine werden weder in unsere Datenbank kopiert noch irgendwo gespeichert. Gespeichert wird nur ein verschlüsselter Aktualisierungstoken, mit dem die App die Termine ohne erneute Anmeldung lesen kann. Die Zustimmung umfasst auch das Hinzufügen von Terminen; die App tut das nur auf deine Anweisung. Ein in Google als privat markierter Termin ist für andere Familienmitglieder verborgen, und einen Kalender mit „Nur ich“ siehst nur du. Der gemeinsame Familienkalender wird über das Google-Konto der Person betrieben, die ihn hinzugefügt hat; deshalb können alle Familienmitglieder mit Kalender-Berechtigung dort Termine hinzufügen, ändern und löschen, ohne dass der Kalender in Google geteilt wird. Neue Termine tragen den Namen der Person, die sie hinzugefügt hat."
       },
       "receipts": {
         "title": "Kassenbon-Fotos",
@@ -262,13 +265,15 @@
     "back": "Zurück zur App"
   },
   "todo": {
-    "views": { "today": "Heute", "week": "Woche", "all": "Alle", "done": "Erledigt" },
+    "views": { "today": "Heute", "tomorrow": "Morgen", "week": "Woche", "all": "Alle", "done": "Erledigt" },
+    "overdue": "überfällig",
     "quickAdd": "Aufgabe hinzufügen…",
     "add": "Hinzufügen",
     "today": "Heute",
     "tomorrow": "Morgen",
     "empty": {
       "today": "Für heute ist nichts zu tun.",
+      "tomorrow": "Für morgen ist nichts geplant.",
       "week": "Für diese Woche ist nichts geplant.",
       "all": "Keine Aufgaben.",
       "done": "Keine erledigten Aufgaben der letzten 30 Tage."
@@ -277,6 +282,8 @@
       "title": "Titel",
       "details": "Details",
       "due": "Fällig",
+      "pickDate": "Datum wählen",
+      "noDue": "Kein Datum",
       "priority": "Priorität",
       "priorities": { "0": "Keine", "1": "Niedrig", "2": "Mittel", "3": "Hoch" },
       "assignee": "Zuständig",
@@ -483,7 +490,13 @@
       "min": "Min",
       "usedAmount": "Wie viel verbraucht?",
       "usedButton": "Verbraucht",
-      "status": { "out": "Leer", "low": "Wird knapp", "ok": "OK" }
+      "status": { "out": "Leer", "low": "Wird knapp", "ok": "OK" },
+      "export": {
+        "button": "Exportieren",
+        "excel": "Excel (.xlsx)",
+        "print": "Drucken / PDF",
+        "columns": { "name": "Produkt", "category": "Kategorie", "ist": "Ist", "soll": "Soll", "min": "Min", "unit": "Einheit", "missing": "Fehlt" }
+      }
     },
     "products": {
       "apple": "Äpfel",

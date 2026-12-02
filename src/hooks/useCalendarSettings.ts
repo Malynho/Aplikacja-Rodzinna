@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { calendarName } from '../lib/calendar'
 import { useNames } from './useNames'
 
 export interface CalendarLink {
@@ -42,10 +43,12 @@ export function useCalendarSettings(familyId: string, userId: string) {
   }, [familyId, userId])
 
   const owners = [...new Set(links.filter((l) => !l.shared).map((l) => l.owner_user_id))].sort()
-  const names = useNames(owners.filter((o) => o !== userId))
+  const names = useNames(owners)
 
+  // the family calendar keeps its label; personal ones show the owner's first name instead of an e-mail label
+  const labelText = (l: CalendarLink) => (l.shared ? l.label : calendarName(l.label, names.get(l.owner_user_id) ?? ''))
   const textOf = (l: CalendarLink) =>
-    l.shared || l.owner_user_id === userId ? l.label : `${l.label} · ${names.get(l.owner_user_id) || '?'}`
+    l.shared || l.owner_user_id === userId ? labelText(l) : `${labelText(l)}${labelText(l) === names.get(l.owner_user_id) ? '' : ` · ${names.get(l.owner_user_id) || '?'}`}`
   // shared first, then own, then other people's
   const rank = (l: CalendarLink) => (l.shared ? 0 : l.owner_user_id === userId ? 1 : 2)
   const chips: CalendarChip[] = [...links]
@@ -88,7 +91,10 @@ export function useCalendarSettings(familyId: string, userId: string) {
     colorOf,
     hasOwn: links.some((l) => l.owner_user_id === userId && !l.shared),
     isOn: (linkId: string) => !hidden.has(linkId),
-    labelOf: (linkId: string) => links.find((l) => l.id === linkId)?.label ?? '',
+    labelOf: (linkId: string) => {
+      const link = links.find((l) => l.id === linkId)
+      return link ? labelText(link) : ''
+    },
     textOf: (linkId: string) => {
       const link = links.find((l) => l.id === linkId)
       return link ? textOf(link) : ''
