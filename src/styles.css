@@ -785,7 +785,7 @@ h3 {
 
 /* Login */
 .login {
-  background: url('./assets/photos/home.webp') center / cover;
+  background: url('./assets/photos/login.webp') center / cover;
   min-height: 100vh;
   display: grid;
   place-items: center;

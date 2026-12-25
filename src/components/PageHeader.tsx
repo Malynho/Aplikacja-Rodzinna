@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
-// Free photos from Unsplash (Unsplash License), stored in the repo so no request goes to a third party.
+// Free photos from Unsplash (Unsplash License); home and login (used in styles.css) are illustrations drawn for this app.
+// Stored in the repo, so no request goes to a third party.
 import home from '../assets/photos/home.webp'
 import house from '../assets/photos/house.webp'
 import mealPlan from '../assets/photos/meal-plan.webp'
