@@ -54,7 +54,6 @@ export function Pantry() {
 
   return (
     <>
-      <h1>{t('kitchen.tabs.pantry')}</h1>
       <div className="row toolbar">
         <div className="segmented" role="group">
           <button className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>

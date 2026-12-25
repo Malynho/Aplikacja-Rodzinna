@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthProvider'
 import { CalendarLinks } from '../components/CalendarLinks'
+import { PageHeader } from '../components/PageHeader'
 import { useFamily } from '../family/FamilyProvider'
 import { useModuleAccess } from '../hooks/useModuleAccess'
 
@@ -14,7 +15,7 @@ export function Settings() {
   if (loading) return null
   return (
     <>
-      <h1>{t('settings.title')}</h1>
+      <PageHeader photo="house" title={t('settings.title')} />
       {family && user && access !== 'none' ? (
         <CalendarLinks
           familyId={family.id}

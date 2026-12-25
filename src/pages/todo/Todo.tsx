@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../auth/AuthProvider'
+import { PageHeader } from '../../components/PageHeader'
 import { UndoToast, useUndo } from '../../components/UndoToast'
 import { useFamily } from '../../family/FamilyProvider'
 import { useMembers } from '../../hooks/useMembers'
@@ -80,7 +81,7 @@ function TodoBody({ familyId, userId, canWrite }: { familyId: string; userId: st
 
   return (
     <div className="todo-page">
-      <h1>{t('nav.todo')}</h1>
+      <PageHeader photo="todo" title={t('nav.todo')} />
       <div className="segmented view-switch" role="group">
         {VIEWS.map((v) => (
           <button key={v} className={view === v ? 'active' : ''} onClick={() => setView(v)}>

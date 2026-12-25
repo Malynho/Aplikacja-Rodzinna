@@ -21,8 +21,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(data.session?.user ?? null)
       setLoading(false)
     })
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null)
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      const next = session?.user ?? null
+      // Supabase reports the same login again whenever the browser tab becomes visible. Keeping the same object then
+      // avoids reloading the family, which would close the open page.
+      setUser((prev) => (event !== 'USER_UPDATED' && prev?.id === next?.id ? prev : next))
     })
     return () => data.subscription.unsubscribe()
   }, [])

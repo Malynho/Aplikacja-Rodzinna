@@ -93,7 +93,6 @@ export function Shopping() {
 
   return (
     <>
-      <h1>{t('kitchen.tabs.shopping')}</h1>
       {receipt ? (
         <>
           {shop.error && <p className="error">{t(`kitchen.shopping.${shop.error}`)}</p>}

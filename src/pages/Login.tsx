@@ -13,7 +13,11 @@ export function Login() {
   return (
     <div className="login">
       <div className="card login-card">
-        <h1>{t('app.name')}</h1>
+        <img src="/favicon.svg" alt="" width="64" height="64" />
+        <div>
+          <h1>{t('app.name')}</h1>
+          <p className="muted">{t('auth.tagline')}</p>
+        </div>
         <button className="primary" onClick={signInWithGoogle}>
           {t('auth.signInGoogle')}
         </button>

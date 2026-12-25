@@ -142,7 +142,6 @@ export function MealPlan() {
 
   return (
     <>
-      <h1>{t('kitchen.tabs.mealPlan')}</h1>
       <div className="row toolbar">
         <button aria-label={t('kitchen.plan.prev')} onClick={() => setMonday(addDays(monday, -7))}>
           ‹

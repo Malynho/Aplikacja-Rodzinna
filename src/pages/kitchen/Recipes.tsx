@@ -148,7 +148,6 @@ export function Recipes() {
 
   return (
     <>
-      <h1>{t('kitchen.tabs.recipes')}</h1>
       {mode.kind === 'list' && canWrite && (
         <div className="stack toolbar recipe-menu">
           <button className="primary" aria-expanded={menu} onClick={() => setMenu(!menu)}>

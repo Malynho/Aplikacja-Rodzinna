@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useOffers } from '../../hooks/useOffers'
+import { bestOffers, CHAIN_NAMES, groupByStore, startsLater } from './offers'
 import { CATEGORIES, productLabel, type Product, type ShoppingItem } from './products'
+import { offerDates, offerPrice, StoreOffersList } from './StoreOffersList'
 
 const LEAVE_MS = 250 // fade-out time before a ticked item is written as bought
 
@@ -19,6 +22,11 @@ export function ShoppingList({ items, recent, products, canWrite, onChecked, onQ
   const { t, i18n } = useTranslation()
   const [leaving, setLeaving] = useState<Set<string>>(new Set())
   const [showRecent, setShowRecent] = useState(false)
+
+  const openIds = useMemo(() => items.filter((i) => !i.checked).map((i) => i.product_id), [items])
+  const { offers, loading, failed } = useOffers(openIds, products, canWrite)
+  const stores = useMemo(() => groupByStore(offers, new Set(openIds)), [offers, openIds])
+  const best = useMemo(() => bestOffers(offers), [offers])
 
   // Forget ids of items that are gone, so an undone item shows up normally again.
   useEffect(() => {
@@ -65,6 +73,7 @@ export function ShoppingList({ items, recent, products, canWrite, onChecked, onQ
 
   const row = (item: ShoppingItem) => {
     const { emoji, name } = info(item)
+    const offer = item.checked ? undefined : best.get(item.product_id)
     return (
       <div key={item.id} className={`list-row ${item.checked ? 'done' : ''} ${leaving.has(item.id) ? 'leaving' : ''}`}>
         <input
@@ -77,6 +86,12 @@ export function ShoppingList({ items, recent, products, canWrite, onChecked, onQ
         <span className="grow">
           <span className="list-emoji">{emoji}</span>
           {name}
+          {offer && (
+            <span className="offer-hint">
+              {offerPrice(offer, i18n.language)} · {CHAIN_NAMES[offer.chain]}
+              {startsLater(offer) && ` · ${offerDates(offer, t, i18n.language)}`}
+            </span>
+          )}
         </span>
         {canWrite && !item.checked ? (
           <div className="stepper">
@@ -103,6 +118,18 @@ export function ShoppingList({ items, recent, products, canWrite, onChecked, onQ
   return (
     <>
       {items.length === 0 && <p className="muted">{t('kitchen.shopping.listEmpty')}</p>}
+      {openIds.length > 0 && (
+        <StoreOffersList
+          stores={stores}
+          total={openIds.length}
+          loading={loading}
+          failed={failed}
+          productName={(id) => {
+            const p = products.get(id)
+            return p ? productLabel(p, t) : ''
+          }}
+        />
+      )}
       {sorted.length > 0 && (
         <section className="section">
           <h3>{t('kitchen.shopping.toBuy')}</h3>

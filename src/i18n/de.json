@@ -1,6 +1,7 @@
 {
   "app": { "name": "Familien-App" },
   "auth": {
+    "tagline": "Kalender, Einkäufe und Aufgaben der ganzen Familie an einem Ort.",
     "signInGoogle": "Mit Google anmelden",
     "privacyLink": "Datenschutz",
     "signOut": "Abmelden",
@@ -20,6 +21,11 @@
   },
   "module": { "comingSoon": "Dieses Modul folgt bald." },
   "admin": {
+    "offers": {
+      "title": "Läden mit Angeboten",
+      "hint": "Angebote der markierten Läden erscheinen bei der Einkaufsliste.",
+      "error": "Die Änderung konnte nicht gespeichert werden."
+    },
     "region": {
       "title": "Region",
       "label": "Bundesland der Familie (Feiertage in Deutschland)",
@@ -328,6 +334,19 @@
       "drinks": "Getränke",
       "household": "Haushalt",
       "other": "Sonstiges"
+    },
+    "offers": {
+      "title": "Angebote in den Läden",
+      "matched": "{{matched}} von {{total}} im Angebot",
+      "onlyUncertain": "nur unsichere Treffer",
+      "from": "ab {{date}}",
+      "until": "bis {{date}}",
+      "thisWeek": "diese Woche",
+      "uncertain": "unsicher, bitte prüfen",
+      "loading": "Angebote werden gesucht. Das kann einige Minuten dauern, die Liste funktioniert wie gewohnt.",
+      "error": "Es konnten nicht alle Angebote geprüft werden. Nächster Versuch beim erneuten Öffnen der Liste.",
+      "none": "Keine Angebote für die Produkte auf der Liste.",
+      "note": "Die Prospektpreise können in deinem Markt abweichen."
     },
     "shopping": {
       "views": {

@@ -1,6 +1,7 @@
 {
   "app": { "name": "Aplikacja Rodzinna" },
   "auth": {
+    "tagline": "Kalendarz, zakupy i zadania całej rodziny w jednym miejscu.",
     "signInGoogle": "Zaloguj się przez Google",
     "privacyLink": "Polityka prywatności",
     "signOut": "Wyloguj",
@@ -20,6 +21,11 @@
   },
   "module": { "comingSoon": "Ten moduł pojawi się wkrótce." },
   "admin": {
+    "offers": {
+      "title": "Sklepy z promocjami",
+      "hint": "Promocje z zaznaczonych sklepów pojawiają się przy liście zakupów.",
+      "error": "Nie udało się zapisać zmiany."
+    },
     "region": {
       "title": "Region",
       "label": "Kraj związkowy rodziny (święta w Niemczech)",
@@ -332,6 +338,19 @@
       "drinks": "Napoje",
       "household": "Dom i chemia",
       "other": "Inne"
+    },
+    "offers": {
+      "title": "Promocje w sklepach",
+      "matched": "{{matched}} z {{total}} w promocji",
+      "onlyUncertain": "tylko niepewne trafienia",
+      "from": "od {{date}}",
+      "until": "do {{date}}",
+      "thisWeek": "w tym tygodniu",
+      "uncertain": "niepewne, sprawdź",
+      "loading": "Szukam promocji. To może potrwać kilka minut, lista działa normalnie.",
+      "error": "Nie udało się sprawdzić wszystkich promocji. Kolejna próba przy następnym otwarciu listy.",
+      "none": "Brak promocji dla produktów z listy.",
+      "note": "Ceny z gazetek mogą się różnić w Twoim sklepie."
     },
     "shopping": {
       "views": {

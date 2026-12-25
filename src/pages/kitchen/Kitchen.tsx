@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { NavLink, Navigate, Outlet } from 'react-router-dom'
+import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { PageHeader } from '../../components/PageHeader'
 import { useFamily } from '../../family/FamilyProvider'
 import { useModuleAccess } from '../../hooks/useModuleAccess'
 import { useKitchen } from '../../hooks/useKitchen'
@@ -28,6 +29,8 @@ function KitchenBody({ familyId, canWrite }: { familyId: string; canWrite: boole
   const { t } = useTranslation()
   const kitchen = useKitchen(familyId)
   const seeding = useRef(false)
+  const { pathname } = useLocation()
+  const tab = KITCHEN_TABS.find((x) => pathname.endsWith(x.to)) ?? KITCHEN_TABS[0]
 
   // First visit by someone who may write: add the starter catalog (duplicates are skipped by the database).
   const { loaded, hasSeeded, seed } = kitchen
@@ -42,7 +45,8 @@ function KitchenBody({ familyId, canWrite }: { familyId: string; canWrite: boole
 
   return (
     <>
-      <nav className="segmented tabs">
+      <PageHeader photo={tab.key} title={t(`kitchen.tabs.${tab.key}`)} />
+      <nav className="tabs">
         {KITCHEN_TABS.map(({ to, key }) => (
           <NavLink key={to} to={to}>
             {t(`kitchen.tabs.${key}`)}

@@ -56,7 +56,7 @@ Cloudflare: Workers static assets via `wrangler.jsonc`; build command `npm run b
   A freshly created link is kept only in JS memory (never in storage) until the admin clicks "Gotowe/Fertig".
 - Migrations already applied in Supabase are never edited; schema changes go into a new numbered file.
   Numbering: 0001 init, 0002 profile theme, 0003 kitchen permission, 0004 invitations,
-  (0005 intentionally unused), 0006 invitation label, 0007 kitchen shopping, 0008 kitchen pantry, 0009 receipts, 0010 pack size, 0011 recipes, 0012 family home state, 0013 calendar links, 0014 Google OAuth, 0015 calendar filter, 0016 calendar write limit, 0017 pantry rise cleans list, 0018 to-do core, 0019 recipe import, 0020 todos guard on insert, 0021 member roles. Next: 0022.
+  (0005 intentionally unused), 0006 invitation label, 0007 kitchen shopping, 0008 kitchen pantry, 0009 receipts, 0010 pack size, 0011 recipes, 0012 family home state, 0013 calendar links, 0014 Google OAuth, 0015 calendar filter, 0016 calendar write limit, 0017 pantry rise cleans list, 0018 to-do core, 0019 recipe import, 0020 todos guard on insert, 0021 member roles, 0022 store offers. Next: 0023.
   Pantry triggers: bought shopping item (checked false->true) raises `ist`; a falling `ist` sets the open shopping
   item to `soll - ist` (`add_pantry_shortages`). Neither trigger touches the column that fires the other (no loop).
   0017: a RISING `ist` (trigger `pantry_items_rise`) lowers the open item to max(0, soll - ist) and deletes it at 0 (hard
@@ -119,6 +119,13 @@ Cloudflare: Workers static assets via `wrangler.jsonc`; build command `npm run b
   one order, so two admins cannot demote each other at once). Demoting inserts calendar/todo/notes = write (on conflict do nothing,
   kitchen only through the matrix, like for a new member). Only the creator deletes the family (`families_delete`). UI: Verwaltung,
   button in the role column, never for yourself or for the creator; `useMembers` returns { members (with role), reload }.
+- Store offers (0022, Edge Function `offers`, `npm run fn:deploy:offers`): offers matched to the shopping list, shown on the list only.
+  Clients only read `offers` / `offer_checks`; rows are written by `claim_offer_checks` (one read per source at a time, 3 attempts,
+  150 keys a week per family) and `save_offers`. One call does one small step and returns `more`, `busy` or `done`; `useOffers` repeats it.
+  Sources: ALDI SÜD's published flyer files (prices read from page images) and kaufDA offer pages (prices and dates from the page's
+  data, Claude only matches). kaufDA is for private family use: one page per product and week, a pause between requests, only paths
+  allowed by robots.txt, stop for the week when it refuses; never work around a block. marktguru forbids automated reading: do not add it.
+  The city for kaufDA is the secret `KAUFDA_CITY`; never write the family's town or postcode into the repository.
 - Receipt scanning (`scan-receipt` + `apply_receipt`): nothing changes before the user confirms; the approval
   button is locked from the first click until saving ends.
 - Module tables get their RLS through `select public.apply_module_policies('<table>', '<module>', <with_delete>)`

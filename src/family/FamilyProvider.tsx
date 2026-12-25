@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../auth/AuthProvider'
+import type { Chain } from '../pages/kitchen/offers'
 
 export interface Family {
   id: string
   name: string
   home_state: string // ISO 3166-2 code of the German state (public holidays)
+  offer_chains: Chain[] // stores whose offers are shown next to the shopping list
   created_by: string // the creator of the family (cannot be demoted by others)
 }
 type Role = 'admin' | 'member'
@@ -27,22 +29,22 @@ interface Membership {
 const FamilyContext = createContext<FamilyState | null>(null)
 
 export function FamilyProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth()
-  const [state, setState] = useState<Omit<FamilyState, 'reload'>>({
+  const { user, loading: authLoading } = useAuth()
+  const [state, setState] = useState<Omit<FamilyState, 'reload' | 'loading'> & { loadedFor: string | null }>({
     family: null,
     role: null,
     permissions: {},
-    loading: true,
+    loadedFor: null, // id of the user this state belongs to
   })
 
   const reload = useCallback(async () => {
     if (!user) {
-      setState({ family: null, role: null, permissions: {}, loading: false })
+      setState({ family: null, role: null, permissions: {}, loadedFor: null })
       return
     }
     const { data } = await supabase
       .from('family_members')
-      .select('role, families(id, name, created_at, home_state, created_by)')
+      .select('role, families(id, name, created_at, home_state, offer_chains, created_by)')
       .eq('user_id', user.id)
     // The UI uses only the first (oldest) family for now; the schema supports many.
     const rows = ((data ?? []) as unknown as Membership[]).sort((a, b) =>
@@ -60,20 +62,23 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     }
     setState({
       family: first
-        ? { id: first.families.id, name: first.families.name, home_state: first.families.home_state, created_by: first.families.created_by }
+        ? { id: first.families.id, name: first.families.name, home_state: first.families.home_state, offer_chains: first.families.offer_chains, created_by: first.families.created_by }
         : null,
       role: first?.role ?? null,
       permissions,
-      loading: false,
+      loadedFor: user.id,
     })
   }, [user])
 
   useEffect(() => {
-    if (user) setState((s) => ({ ...s, loading: true }))
     reload()
-  }, [user, reload])
+  }, [reload])
 
-  return <FamilyContext.Provider value={{ ...state, reload }}>{children}</FamilyContext.Provider>
+  // Derived, so there is no render in which the login is known but the family looks missing (pages would redirect home).
+  const { loadedFor, ...family } = state
+  const loading = authLoading || (!!user && loadedFor !== user.id)
+
+  return <FamilyContext.Provider value={{ ...family, loading, reload }}>{children}</FamilyContext.Provider>
 }
 
 export function useFamily() {

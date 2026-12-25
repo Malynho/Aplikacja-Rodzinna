@@ -40,7 +40,7 @@ export default function App() {
                   <Route path="meal-plan" element={<MealPlan />} />
                 </Route>
                 {NAV_ITEMS.filter((i) => !['/', '/admin', '/kitchen', '/settings', '/todo'].includes(i.to)).map(({ to, key }) => (
-                  <Route key={to} path={to} element={<ModulePage titleKey={`nav.${key}`} />} />
+                  <Route key={to} path={to} element={<ModulePage titleKey={`nav.${key}`} photo="notes" />} />
                 ))}
               </Route>
             </Route>

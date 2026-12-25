@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { useFamily } from '../family/FamilyProvider'
 import { useModuleAccess } from '../hooks/useModuleAccess'
 import { Controls } from './Controls'
+import { Icon } from './Icon'
 
 // Sidebar entries: route path + translation key.
 export const NAV_ITEMS = [
@@ -38,25 +39,33 @@ export function Layout() {
   return (
     <div className="layout">
       <aside className={`sidebar ${open ? 'open' : ''}`}>
-        <div className="brand">{t('app.name')}</div>
+        <div className="brand">
+          <img src="/favicon.svg" alt="" width="32" height="32" />
+          {t('app.name')}
+        </div>
         <nav>
           {items.map(({ to, key }) => (
             <NavLink key={to} to={to} end={to === '/'} onClick={() => setOpen(false)}>
+              <Icon name={key} />
               {t(`nav.${key}`)}
             </NavLink>
           ))}
         </nav>
+        <div className="sidebar-foot">
+          <Controls />
+          <button className="sign-out" onClick={signOut}>
+            <Icon name="signOut" />
+            {t('auth.signOut')}
+          </button>
+        </div>
       </aside>
       {open && <div className="backdrop" onClick={() => setOpen(false)} />}
       <div className="main">
         <header className="topbar">
           <button className="menu-btn" aria-label={t('nav.menu')} onClick={() => setOpen(true)}>
-            ☰
+            <Icon name="menu" />
           </button>
-          <Controls />
-          <button className="link-btn" onClick={signOut}>
-            {t('auth.signOut')}
-          </button>
+          <span className="brand">{t('app.name')}</span>
         </header>
         <main className="content">
           <Outlet />
